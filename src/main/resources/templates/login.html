@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        form {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 350px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 28px;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6a11cb;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 12px 12px 40px;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+            font-size: 16px;
+            background: #f8f9fa;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #6a11cb;
+            background: #fff;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            opacity: 0.95;
+        }
+
+        #error {
+            display: none;
+            background: #ffeaea;
+            color: #d32f2f;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .success {
+            display: none;
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        p {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        a {
+            color: #2575fc;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+<form onsubmit="login(event)">
+    <h2>Login</h2>
+
+    <div class="input-group">
+        <i class="fas fa-user"></i>
+        <input id="username" placeholder="Username" required>
+    </div>
+
+    <div class="input-group">
+        <i class="fas fa-lock"></i>
+        <input id="password" type="password" placeholder="Password" required>
+    </div>
+
+    <button type="submit">Login</button>
+
+    <div id="error"></div>
+    <div class="success" id="success">Login successful! Redirecting...</div>
+
+    <p>
+        New user?
+        <a href="/signup">Create an account</a>
+    </p>
+</form>
+
+<script>
+function login(e) {
+    e.preventDefault();
+
+    const errorDiv = document.getElementById("error");
+    const successDiv = document.getElementById("success");
+
+    errorDiv.style.display = "none";
+    successDiv.style.display = "none";
+
+    fetch("/login", {
+        method: "POST",
+        headers: {"Content-Type": "application/x-www-form-urlencoded"},
+        body: `username=${username.value}&password=${password.value}`
+    })
+    .then(res => res.text())
+    .then(token => {
+        if (token === "Invalid Credentials") {
+            errorDiv.innerText = "Invalid username or password";
+            errorDiv.style.display = "block";
+        } else {
+            localStorage.setItem("token", token);
+            successDiv.style.display = "block";
+            setTimeout(() => {
+                window.location.href = "/dashboard";
+            }, 1200);
+        }
+    })
+    .catch(() => {
+        errorDiv.innerText = "Server error. Please try again.";
+        errorDiv.style.display = "block";
+    });
+}
+</script>
+
+</body>
+</html>

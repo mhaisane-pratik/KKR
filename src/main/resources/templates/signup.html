@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sign Up</title>
+</head>
+<body style="font-family:Arial; background:#f3f4f6; display:flex; justify-content:center; align-items:center; height:100vh;">
+
+<form onsubmit="signup(event)" style="background:white; padding:30px; border-radius:10px; width:300px;">
+    <h2>Sign Up</h2>
+
+    <input id="username" placeholder="Username" required style="width:100%; padding:10px;"><br><br>
+    <input id="password" type="password" placeholder="Password" required style="width:100%; padding:10px;"><br><br>
+
+    <button style="width:100%; padding:10px;">Register</button>
+
+    <p style="margin-top:10px; font-size:14px;">
+        Already have account? <a href="/login">Login</a>
+    </p>
+
+    <div id="msg" style="color:red;"></div>
+</form>
+
+<script>
+function signup(e) {
+    e.preventDefault();
+
+    fetch("/signup", {
+        method: "POST",
+        headers: {"Content-Type": "application/x-www-form-urlencoded"},
+        body: `username=${username.value}&password=${password.value}`
+    })
+    .then(res => res.text())
+    .then(msg => {
+        if (msg === "SUCCESS") {
+            alert("Signup successful. Please login.");
+            window.location.href = "/login";
+        } else {
+            document.getElementById("msg").innerText = msg;
+        }
+    });
+}
+</script>
+
+</body>
+</html>
